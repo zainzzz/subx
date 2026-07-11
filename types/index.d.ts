@@ -57,6 +57,13 @@ export interface AppConfig {
   glossary: Record<string, string>  // 术语表
   streamUsage?: boolean        // 是否开启流式 Token 统计
   logRetentionDays?: number    // AI 日志保留天数
+
+  // Automation
+  automationEnabled?: boolean       // 自动扫描开关
+  automationInterval?: number       // 扫描间隔(分钟)
+  automationModel?: string          // 自动翻译模型(空则用 defaultModel)
+  automationMaxBatch?: number       // 每次扫描最多提交的任务数
+  scanPaths?: string[]              // 自动扫描子目录白名单(相对 VIDEO_DIR,默认 ['links'])
 }
 
 /** 文件节点 (用于文件浏览器) */

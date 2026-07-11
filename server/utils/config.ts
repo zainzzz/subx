@@ -20,19 +20,27 @@ export const ConfigService = {
             chunkSize: 500,
             concurrency: 3,
             maxRetries: 3,
-            streamUsage: false,
-            logRetentionDays: 7,
-            glossary: {}
-        }
+           streamUsage: false,
+           logRetentionDays: 7,
+            glossary: {},
+            automationEnabled: false,
+            automationInterval: 360,
+            automationMaxBatch: 10,
+            scanPaths: ['links']
+       }
 
         // Override with DB values
         rows.forEach(row => {
-            if (row.key === 'glossary') {
-                config.glossary = JSON.parse(row.value)
+            if (['glossary', 'scanPaths'].includes(row.key)) {
+                (config as any)[row.key] = JSON.parse(row.value)
             } else if (['chunkSize', 'concurrency', 'maxRetries', 'logRetentionDays'].includes(row.key)) {
                 (config as any)[row.key] = Number(row.value)
             } else if (row.key === 'streamUsage') {
                 config.streamUsage = row.value === 'true' || row.value === '1'
+            } else if (['automationEnabled'].includes(row.key)) {
+                (config as any)[row.key] = row.value === 'true' || row.value === '1'
+            } else if (['automationInterval', 'automationMaxBatch'].includes(row.key)) {
+                (config as any)[row.key] = Number(row.value)
             } else {
                 (config as any)[row.key] = row.value
             }

@@ -107,8 +107,23 @@ export function useDb() {
     CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_task_responses_task_id ON task_responses(task_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
-    CREATE INDEX IF NOT EXISTS idx_translation_cache_hash ON translation_cache(hash);
-    CREATE INDEX IF NOT EXISTS idx_translation_cache_model_lang ON translation_cache(model, target_lang);
+   CREATE INDEX IF NOT EXISTS idx_translation_cache_hash ON translation_cache(hash);
+   CREATE INDEX IF NOT EXISTS idx_translation_cache_model_lang ON translation_cache(model, target_lang);
+  `)
+
+  // Automation logs table
+  _db.exec(`
+    CREATE TABLE IF NOT EXISTS automation_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      scan_time TEXT NOT NULL DEFAULT (datetime('now')),
+      scanned INTEGER NOT NULL DEFAULT 0,
+      skipped_has_sub INTEGER NOT NULL DEFAULT 0,
+      skipped_has_task INTEGER NOT NULL DEFAULT 0,
+      skipped_no_track INTEGER NOT NULL DEFAULT 0,
+      submitted INTEGER NOT NULL DEFAULT 0,
+      details TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_automation_logs_time ON automation_logs(scan_time DESC);
   `)
 
   return _db

@@ -18,6 +18,7 @@
     "js-sha256": "^0.11.1",
     "nuxt": "^4.3.1",
     "openai": "^4.28.0",
+    "opencc-js": "^1.4.0",
     "p-limit": "^5.0.0",
     "pino": "^8.x",
     "srt-parser-2": "^1.2.3",
@@ -36,7 +37,9 @@
     "vue-tsc": "^3.2.9"
   },
   "optionalDependencies": {
-    "@rollup/rollup-darwin-arm64": "^4.0.0",
+    "@oxc-minify/binding-darwin-arm64": "0.112.0",
+    "@oxc-minify/binding-linux-arm64-musl": "0.112.0",
+    "@oxc-minify/binding-linux-x64-musl": "0.112.0",
     "@oxc-parser/binding-darwin-arm64": "0.112.0",
     "@oxc-parser/binding-linux-arm64-gnu": "0.112.0",
     "@oxc-parser/binding-linux-arm64-musl": "0.112.0",
@@ -45,14 +48,12 @@
     "@oxc-transform/binding-darwin-arm64": "0.112.0",
     "@oxc-transform/binding-linux-arm64-musl": "0.112.0",
     "@oxc-transform/binding-linux-x64-musl": "0.112.0",
-    "@oxc-minify/binding-darwin-arm64": "0.112.0",
-    "@oxc-minify/binding-linux-arm64-musl": "0.112.0",
-    "@oxc-minify/binding-linux-x64-musl": "0.112.0",
-    "lightningcss-darwin-arm64": "1.31.1",
-    "lightningcss-linux-arm64-musl": "1.31.1",
-    "lightningcss-linux-x64-musl": "1.31.1",
+    "@rollup/rollup-darwin-arm64": "^4.0.0",
     "@tailwindcss/oxide-darwin-arm64": "4.2.1",
     "@tailwindcss/oxide-linux-arm64-musl": "4.2.1",
-    "@tailwindcss/oxide-linux-x64-musl": "4.2.1"
+    "@tailwindcss/oxide-linux-x64-musl": "4.2.1",
+    "lightningcss-darwin-arm64": "1.31.1",
+    "lightningcss-linux-arm64-musl": "1.31.1",
+    "lightningcss-linux-x64-musl": "1.31.1"
   }
 }

@@ -102,7 +102,48 @@
         <label class="text-sm font-medium text-gray-700 dark:text-gray-300">流式统计 (Stream Usage)</label>
         <p class="text-[11px] text-gray-500 dark:text-gray-400">实时统计 Token 消耗。部分第三方 API 可能不兼容导致报错，若遇到“0字节/解析失败”建议关闭。</p>
       </div>
-      <USwitch v-model="config.streamUsage" class="shrink-0 ml-4" @click.stop />
+     <USwitch v-model="config.streamUsage" class="shrink-0 ml-4" @click.stop />
+    </div>
+
+    <!-- Automation Panel -->
+    <div class="p-4 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 border border-primary-100 dark:border-primary-800/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="space-y-0.5">
+          <label class="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+            <UIcon name="i-lucide-bot" class="w-4 h-4 text-primary-500" />
+            自动化翻译
+          </label>
+          <p class="text-[11px] text-gray-500 dark:text-gray-400">定期扫描媒体库,自动为缺少中文字幕的视频提取并翻译内嵌英文字幕轨。</p>
+        </div>
+        <USwitch v-model="config.automationEnabled" class="shrink-0 ml-4" />
+      </div>
+
+      <div v-if="config.automationEnabled" class="grid grid-cols-3 gap-4">
+        <UFormField label="扫描间隔 (分钟)" description="多久扫描一次。">
+          <UInputNumber v-model="config.automationInterval" :min="10" :step="30" class="w-full" />
+        </UFormField>
+        <UFormField label="每轮最大任务数" description="避免一次提交过多。">
+          <UInputNumber v-model="config.automationMaxBatch" :min="1" :max="100" class="w-full" />
+        </UFormField>
+        <UFormField label="自动翻译模型" description="留空则用默认模型。">
+          <UInput v-model="config.automationModel" placeholder="同默认模型" class="w-full" />
+        </UFormField>
+      </div>
+
+      <div v-if="config.automationEnabled" class="flex items-center gap-3 flex-wrap">
+        <UButton
+          label="立即扫描"
+          icon="i-lucide-radar"
+          size="sm"
+          color="primary"
+          variant="soft"
+          :loading="scanning"
+          @click="runScan"
+        />
+        <div v-if="scanResult" class="text-xs text-gray-500 dark:text-gray-400">
+          扫描 {{ scanResult.scanned }} 个 / 提交 {{ scanResult.submitted }} 个 / 已有字幕 {{ scanResult.skippedHasSub }} / 无字幕轨 {{ scanResult.skippedNoTrack }}
+        </div>
+      </div>
     </div>
 
     <div class="flex justify-end pt-4 border-t dark:border-gray-800 gap-3">
@@ -235,9 +276,36 @@ if (config.value) {
   if (config.value.maxRetries) config.value.maxRetries = Number(config.value.maxRetries)
   if (config.value.logRetentionDays) config.value.logRetentionDays = Number(config.value.logRetentionDays)
   if (config.value.streamUsage === undefined) config.value.streamUsage = false
+
+  // Automation defaults
+  if (config.value.automationEnabled === undefined) config.value.automationEnabled = false
+  if (!config.value.automationInterval) config.value.automationInterval = 360
+  if (!config.value.automationMaxBatch) config.value.automationMaxBatch = 10
 }
 const pending = ref(false)
 const toast = useToast()
+
+// Automation scan
+const scanning = ref(false)
+const scanResult = ref(null)
+
+async function runScan() {
+  scanning.value = true
+  scanResult.value = null
+  try {
+    await $fetch('/api/config', { method: 'PUT', body: config.value })
+    scanResult.value = await $fetch('/api/automation/scan', { method: 'POST' })
+    if (scanResult.value.submitted > 0) {
+      toast.add({ title: '扫描完成', description: `已提交 ${scanResult.value.submitted} 个翻译任务`, color: 'success' })
+    } else {
+      toast.add({ title: '扫描完成', description: '没有新的需要翻译的视频', color: 'neutral' })
+    }
+  } catch (e) {
+    toast.add({ title: '扫描失败', description: e.message || '未知错误', color: 'danger' })
+  } finally {
+    scanning.value = false
+  }
+}
 
 // Models fetching
 const modelItems = ref([])
